@@ -84,4 +84,8 @@ class Graph[V, E]:
     def __repr__(self) -> str:
         if len(self.nodes) == 0:
             return "(empty graph)"
-        return "\n".join(str(node) for node in self.nodes)
+        string_repr: str = "\n".join(str(node) for node in self.nodes)
+        if all(edge.cost == 1 for node in self.nodes for edge in node.edges.values()):
+            return string_repr.replace(": 1", "")
+        else:
+            return string_repr
