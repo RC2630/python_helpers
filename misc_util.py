@@ -77,3 +77,16 @@ def make_nested_defaultdict[K, L](
     leaf_type: TypeForm[L] = Any
 ) -> NestedDict[K, L]:
     return defaultdict(make_nested_defaultdict)
+
+def input_until_end[T](
+    end_marker: str = "@END",
+    prompt: str | None = None,
+    map_func: Callable[[str], T] = str
+) -> list[T]:
+    if prompt is None:
+        prompt = f"\nEnter your inputs, one item per line, use \"{end_marker}\" to terminate:\n"
+    inputs: list[T] = []
+    print(prompt)
+    while (curr := input()) != end_marker:
+        inputs.append(map_func(curr))
+    return inputs
