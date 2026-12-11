@@ -45,5 +45,5 @@ def get_decision_tree(data: pd.DataFrame, features: Iterable[str], target: str) 
                 tree = tree.replace(f"{feature}_{value} <= 0.50", f"{feature} = {other_value}")
             else:
                 tree = tree.replace(f"{feature}_{value} <= 0.50", f"{feature} != {value}")
-    tree = tree.replace(" class: ", f" {target}: ")
+    tree = tree.replace(" class: ", f" {target}: ").strip()
     return DecisionTree(data, features, target, feature_to_values, X, encoder, model, tree)
