@@ -37,19 +37,22 @@ class DecisionTree(NamedTuple):
 
     @property
     def data_with_pred_target(self) -> pd.DataFrame:
-        return self.data.assign(**{f"{self.target}_pred": self.pred_target})
+        return self.data.assign(**{
+            f"{self.target}_pred": self.pred_target,
+            "is_correct": self.pred_target == self.data[self.target]
+        })
 
     @property
     def data_only_features_and_target(self) -> pd.DataFrame:
-        return self.data_with_pred_target[[*self.features, self.target, f"{self.target}_pred"]]
+        return self.data_with_pred_target[[*self.features, self.target, f"{self.target}_pred", "is_correct"]]
 
     @property
     def errors(self) -> pd.DataFrame:
-        return self.data_with_pred_target[self.data[self.target] != self.pred_target]
+        return self.data_with_pred_target[self.data[self.target] != self.pred_target].iloc[:, :-1]
 
     @property
     def errors_only_features_and_target(self) -> pd.DataFrame:
-        return self.data_only_features_and_target[self.data[self.target] != self.pred_target]
+        return self.data_only_features_and_target[self.data[self.target] != self.pred_target].iloc[:, :-1]
 
 # ---------------------------------------------------
 
