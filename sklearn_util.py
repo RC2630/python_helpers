@@ -47,6 +47,10 @@ class DecisionTree(NamedTuple):
     def errors(self) -> pd.DataFrame:
         return self.data_with_pred_target[self.data[self.target] != self.pred_target]
 
+    @property
+    def errors_only_features_and_target(self) -> pd.DataFrame:
+        return self.data_only_features_and_target[self.data[self.target] != self.pred_target]
+
 # ---------------------------------------------------
 
 def get_decision_tree(
