@@ -2,15 +2,29 @@ import pandas as pd
 from sklearn.tree import DecisionTreeClassifier, export_text
 from sklearn.preprocessing import OneHotEncoder
 from collections.abc import Iterable
-from typing import cast
+from typing import cast, NamedTuple
 
-def get_decision_tree_binary_features(data: pd.DataFrame, features: Iterable[str], target: str) -> str:
-    "all features must be binary (i.e. have only 2 possible values)"
+class DecisionTree(NamedTuple):
+
+    data: pd.DataFrame
+    features: list[str]
+    target: str
+    features_to_values: dict[str, set[str]]
+    transformed_features: pd.DataFrame
+    encoder: OneHotEncoder
+    model: DecisionTreeClassifier
+    tree: str
+
+    def __repr__(self) -> str:
+        return self.tree
+
+# ---------------------------------------------------
+
+def get_decision_tree(data: pd.DataFrame, features: Iterable[str], target: str) -> DecisionTree:
     features = list(features)
     feature_to_values: dict[str, set[str]] = {}
     for feature in features:
         feature_to_values[feature] = {str(value) for value in data[feature]}
-    assert all(len(values) == 2 for values in feature_to_values.values())
     X: pd.DataFrame = data[features]
     encoder = OneHotEncoder(drop = "if_binary", sparse_output = False)
     encoder.set_output(transform = "pandas")
@@ -25,8 +39,11 @@ def get_decision_tree_binary_features(data: pd.DataFrame, features: Iterable[str
     )
     for feature, values in feature_to_values.items():
         for value in values:
-            other_value: str = next(val for val in values if val != value)
-            tree = tree.replace(f"{feature}_{value} <= 0.50", f"{feature} = {other_value}")
             tree = tree.replace(f"{feature}_{value} >  0.50", f"{feature} = {value}")
+            if len(values) == 2:
+                other_value: str = next(val for val in values if val != value)
+                tree = tree.replace(f"{feature}_{value} <= 0.50", f"{feature} = {other_value}")
+            else:
+                tree = tree.replace(f"{feature}_{value} <= 0.50", f"{feature} != {value}")
     tree = tree.replace(" class: ", f" {target}: ")
-    return tree
+    return DecisionTree(data, features, target, feature_to_values, X, encoder, model, tree)
